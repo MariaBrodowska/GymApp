@@ -7,6 +7,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/gyms")
 @RequiredArgsConstructor
@@ -21,5 +23,10 @@ public class GymController {
         } catch (IllegalArgumentException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
         }
+    }
+
+    @GetMapping
+    public List<Gym> getAllGyms() {
+        return gymService.getAllGyms();
     }
 }
