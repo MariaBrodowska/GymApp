@@ -10,6 +10,7 @@ import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -64,5 +65,31 @@ class GymControllerTest {
           .contentType(MediaType.APPLICATION_JSON)
           .content(json))
           .andExpect(status().isConflict());
+    }
+
+    @Test
+    void shouldReturn200AndListOfGyms() throws Exception {
+        gymRepository.save(Gym.builder().name("Gym A").address("A1").phoneNumber("1").build());
+        gymRepository.save(Gym.builder().name("Gym B").address("B2").phoneNumber("2").build());
+
+        mockMvc.perform(get("/api/gyms"))
+            .andExpect(status().isOk())
+            .andExpect(jsonPath("$.length()").value(2));
+    }
+
+    @Test
+    void shouldReturn400WhenNameIsBlank() throws Exception {
+        String json = """
+          {
+              "name": "",
+              "address": "Street",
+              "phoneNumber": "123"
+          }
+          """;
+
+        mockMvc.perform(post("/api/gyms")
+            .contentType(MediaType.APPLICATION_JSON)
+            .content(json))
+            .andExpect(status().isBadRequest());
     }
 }
