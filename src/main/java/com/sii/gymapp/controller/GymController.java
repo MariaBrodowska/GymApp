@@ -1,7 +1,11 @@
 package com.sii.gymapp.controller;
 
+import com.sii.gymapp.dto.GymRequest;
+import com.sii.gymapp.dto.GymResponse;
 import com.sii.gymapp.model.Gym;
 import com.sii.gymapp.service.GymService;
+
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
@@ -13,20 +17,22 @@ import java.util.List;
 @RequestMapping("/api/gyms")
 @RequiredArgsConstructor
 public class GymController {
-    private final GymService gymService;
+  private final GymService gymService;
 
-    @PostMapping
-    @ResponseStatus(HttpStatus.CREATED)
-    public Gym createGym(@RequestBody Gym gym) {
-        try {
-            return gymService.createGym(gym);
-        } catch (IllegalArgumentException e) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
-        }
+  @PostMapping
+  @ResponseStatus(HttpStatus.CREATED)
+  public GymResponse createGym(@Valid @RequestBody GymRequest request) {
+    try {
+      return GymResponse.fromEntity(gymService.createGym(request));
+    } catch (IllegalArgumentException e) {
+      throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
     }
+  }
 
-    @GetMapping
-    public List<Gym> getAllGyms() {
-        return gymService.getAllGyms();
-    }
+  @GetMapping
+  public List<GymResponse> getAllGyms() {
+    return gymService.getAllGyms().stream()
+      .map(GymResponse::fromEntity)
+      .toList();
+  }
 }

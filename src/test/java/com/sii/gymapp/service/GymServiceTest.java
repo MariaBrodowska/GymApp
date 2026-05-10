@@ -1,5 +1,6 @@
 package com.sii.gymapp.service;
 
+import com.sii.gymapp.dto.GymRequest;
 import com.sii.gymapp.model.Gym;
 import com.sii.gymapp.repository.GymRepository;
 import org.junit.jupiter.api.Test;
@@ -20,30 +21,28 @@ class GymServiceTest {
 
 	@Test
     void shouldCreateGymWhenNameIsUnique() {
+        GymRequest request = new GymRequest("Paco Gym", "Street", "123456789");
         Gym gym = Gym.builder()
           .name("Paco Gym")
           .address("Street")
           .phoneNumber("123456789")
           .build();
-        when(gymRepository.existsByName("Paco Gym")).thenReturn(false);
-        when(gymRepository.save(gym)).thenReturn(gym);
 
-        Gym savedGym = gymService.createGym(gym);
+        when(gymRepository.existsByName("Paco Gym")).thenReturn(false);
+        when(gymRepository.save(any(Gym.class))).thenReturn(gym);
+
+        Gym savedGym = gymService.createGym(request);
 
         assertNotNull(savedGym);
-        verify(gymRepository).save(gym);
+        verify(gymRepository).save(any(Gym.class));
     }
 
     @Test
     void shouldThrowExceptionWhenNameExists() {
-        Gym gym = Gym.builder()
-          .name("Paco Gym")
-          .address("Street")
-          .phoneNumber("123456789")
-          .build();
+        GymRequest request = new GymRequest("Paco Gym", "Street", "123456789");
         when(gymRepository.existsByName("Paco Gym")).thenReturn(true);
 
-        assertThrows(IllegalArgumentException.class, () -> gymService.createGym(gym));
+        assertThrows(IllegalArgumentException.class, () -> gymService.createGym(request));
         verify(gymRepository, never()).save(any());
     }
 }

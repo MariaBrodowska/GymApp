@@ -1,6 +1,8 @@
 package com.sii.gymapp.service;
 
 import org.springframework.stereotype.Service;
+
+import com.sii.gymapp.dto.GymRequest;
 import com.sii.gymapp.model.Gym;
 import com.sii.gymapp.repository.GymRepository;
 import lombok.RequiredArgsConstructor;
@@ -10,16 +12,23 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class GymService {
-    private final GymRepository gymRepository;
+  private final GymRepository gymRepository;
 
-    public Gym createGym(Gym gym) {
-      if (gymRepository.existsByName(gym.getName())) {
-        throw new IllegalArgumentException("Gym with name '" + gym.getName() + "' already exists.");
-      }
-      return gymRepository.save(gym);
+  public Gym createGym(GymRequest request) {
+    if (gymRepository.existsByName(request.name())) {
+      throw new IllegalArgumentException("Gym with name '" + request.name() + "' already exists.");
     }
+    
+    Gym gym = Gym.builder()
+      .name(request.name())
+      .address(request.address())
+      .phoneNumber(request.phoneNumber())
+      .build();
+            
+    return gymRepository.save(gym);
+  }
 
-    public List<Gym> getAllGyms() {
-        return gymRepository.findAll();
-    }
+  public List<Gym> getAllGyms() {
+    return gymRepository.findAll();
+  }
 }
