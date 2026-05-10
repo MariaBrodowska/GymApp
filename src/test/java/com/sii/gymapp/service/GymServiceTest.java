@@ -8,25 +8,26 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
 class GymServiceTest {
-	@Mock
-	private GymRepository gymRepository;
-	@InjectMocks
-	private GymService gymService;
+    @Mock
+    private GymRepository gymRepository;
+    @InjectMocks
+    private GymService gymService;
 
-	@Test
+    @Test
     void shouldCreateGymWhenNameIsUnique() {
         GymRequest request = new GymRequest("Paco Gym", "Street", "123456789");
         Gym gym = Gym.builder()
-          .name("Paco Gym")
-          .address("Street")
-          .phoneNumber("123456789")
-          .build();
+                .name("Paco Gym")
+                .address("Street")
+                .phoneNumber("123456789")
+                .build();
 
         when(gymRepository.existsByName("Paco Gym")).thenReturn(false);
         when(gymRepository.save(any(Gym.class))).thenReturn(gym);

@@ -22,49 +22,50 @@ class GymControllerTest {
     private MockMvc mockMvc;
     @Autowired
     private GymRepository gymRepository;
+
     @BeforeEach
     void setUp() {
-      gymRepository.deleteAll();
+        gymRepository.deleteAll();
     }
 
     @Test
     void shouldReturn201WhenCreatingValidGym() throws Exception {
         String json = """
-          {
-              "name": "City Fit",
-              "address": "Street",
-              "phoneNumber": "123456789"
-          }
-          """;
+                {
+                    "name": "City Fit",
+                    "address": "Street",
+                    "phoneNumber": "123456789"
+                }
+                """;
 
         mockMvc.perform(post("/api/gyms")
-          .contentType(MediaType.APPLICATION_JSON)
-          .content(json))
-          .andExpect(status().isCreated())
-          .andExpect(jsonPath("$.id").exists());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").exists());
     }
 
     @Test
     void shouldReturn409WhenGymNameExists() throws Exception {
         Gym existing = Gym.builder()
-          .name("City Fit")
-          .address("Street")
-          .phoneNumber("123456789")
-          .build();
+                .name("City Fit")
+                .address("Street")
+                .phoneNumber("123456789")
+                .build();
         gymRepository.save(existing);
 
         String json = """
-          {
-              "name": "City Fit",
-              "address": "Street",
-              "phoneNumber": "123456789"
-          }
-          """;
+                {
+                    "name": "City Fit",
+                    "address": "Street",
+                    "phoneNumber": "123456789"
+                }
+                """;
 
         mockMvc.perform(post("/api/gyms")
-          .contentType(MediaType.APPLICATION_JSON)
-          .content(json))
-          .andExpect(status().isConflict());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isConflict());
     }
 
     @Test
@@ -73,23 +74,23 @@ class GymControllerTest {
         gymRepository.save(Gym.builder().name("Gym B").address("B2").phoneNumber("2").build());
 
         mockMvc.perform(get("/api/gyms"))
-            .andExpect(status().isOk())
-            .andExpect(jsonPath("$.length()").value(2));
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2));
     }
 
     @Test
     void shouldReturn400WhenNameIsBlank() throws Exception {
         String json = """
-          {
-              "name": "",
-              "address": "Street",
-              "phoneNumber": "123"
-          }
-          """;
+                {
+                    "name": "",
+                    "address": "Street",
+                    "phoneNumber": "123"
+                }
+                """;
 
         mockMvc.perform(post("/api/gyms")
-            .contentType(MediaType.APPLICATION_JSON)
-            .content(json))
-            .andExpect(status().isBadRequest());
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(json))
+                .andExpect(status().isBadRequest());
     }
 }
