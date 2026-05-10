@@ -6,5 +6,5 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface GymRepository extends JpaRepository<Gym, Long> {
-	Gym findByName(String name);
+	boolean existsByName(String name);
 }
