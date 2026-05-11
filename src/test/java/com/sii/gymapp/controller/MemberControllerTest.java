@@ -14,7 +14,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 import java.math.BigDecimal;
 
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -134,5 +134,48 @@ class MemberControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturnAllMembersWithDetails() throws Exception {
+        testPlan.setMaxMembers(10);
+        planRepository.save(testPlan);
+
+        memberRepository.save(Member.builder()
+                .fullName("Jan").email("jan@gmail.com").membershipPlan(testPlan).build());
+        memberRepository.save(Member.builder()
+                .fullName("Katarzyna").email("katarzyna@gmail.com").membershipPlan(testPlan).build());
+
+        mockMvc.perform(get("/api/members"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].gymName").value("Paco Gym"))
+                .andExpect(jsonPath("$[0].planName").value("Test Plan"))
+                .andExpect(jsonPath("$[0].status").value("ACTIVE"));
+    }
+
+    void shouldReturn204WhenCancellingMembership() throws Exception {
+        Member member = memberRepository.save(Member.builder()
+                .fullName("Jan")
+                .email("jan@gmail.com")
+                .status(MemberStatus.ACTIVE)
+                .membershipPlan(testPlan)
+                .build());
+
+        mockMvc.perform(patch("/api/members/" + member.getId() + "/cancel"))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
+    void shouldReturn409WhenAlreadyCancelled() throws Exception {
+        Member member = memberRepository.save(Member.builder()
+                .fullName("Jan")
+                .email("jan@gmail.com")
+                .status(MemberStatus.CANCELLED)
+                .membershipPlan(testPlan)
+                .build());
+
+        mockMvc.perform(patch("/api/members/" + member.getId() + "/cancel"))
+                .andExpect(status().isConflict());
     }
 }
