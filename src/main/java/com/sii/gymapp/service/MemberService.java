@@ -7,12 +7,15 @@ import com.sii.gymapp.model.MembershipPlan;
 import com.sii.gymapp.repository.MemberRepository;
 import com.sii.gymapp.repository.MembershipPlanRepository;
 import lombok.RequiredArgsConstructor;
+
+import java.util.List;
+
+import com.sii.gymapp.dto.MemberListResponse;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
 public class MemberService {
-
     private final MemberRepository memberRepository;
     private final MembershipPlanRepository planRepository;
 
@@ -32,5 +35,11 @@ public class MemberService {
         Member member = Member.builder().fullName(request.fullName()).email(request.email()).membershipPlan(plan).build();
 
         return memberRepository.save(member);
+    }
+
+    public List<MemberListResponse> getAllMembers() {
+        return memberRepository.findAll().stream()
+                .map(MemberListResponse::fromEntity)
+                .toList();
     }
 }
