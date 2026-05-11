@@ -2,6 +2,7 @@ package com.sii.gymapp.controller;
 
 import com.sii.gymapp.model.Gym;
 import com.sii.gymapp.model.MembershipPlan;
+import com.sii.gymapp.model.PlanType;
 import com.sii.gymapp.repository.GymRepository;
 import com.sii.gymapp.repository.MembershipPlanRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -50,7 +51,11 @@ class MembershipPlanControllerTest {
         String json = """
                 {
                     "name": "Karnet",
-                    "price": 150.00
+                    "type": "BASIC",
+                    "monthlyPrice": 150.00,
+                    "currency": "PLN",
+                    "durationMonths": 1,
+                    "maxMembers": 100
                 }
                 """;
 
@@ -60,21 +65,30 @@ class MembershipPlanControllerTest {
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").exists())
                 .andExpect(jsonPath("$.name").value("Karnet"))
-                .andExpect(jsonPath("$.price").value(150.00));
+                .andExpect(jsonPath("$.monthlyPrice").value(150.00))
+                .andExpect(jsonPath("$.currency").value("PLN"));
     }
 
     @Test
     void shouldReturn409WhenPlanNameExistsInGym() throws Exception {
         planRepository.save(MembershipPlan.builder()
                 .name("Karnet")
-                .price(new BigDecimal("150.00"))
+                .type(PlanType.BASIC)
+                .monthlyPrice(new BigDecimal("150.00"))
+                .currency("PLN")
+                .durationMonths(1)
+                .maxMembers(100)
                 .gym(testGym)
                 .build());
 
         String json = """
                 {
                     "name": "Karnet",
-                    "price": 150.00
+                    "type": "BASIC",
+                    "monthlyPrice": 150.00,
+                    "currency": "PLN",
+                    "durationMonths": 1,
+                    "maxMembers": 100
                 }
                 """;
 
@@ -89,7 +103,11 @@ class MembershipPlanControllerTest {
         String json = """
                 {
                     "name": "Karnet",
-                    "price": -50.00
+                    "type": "BASIC",
+                    "monthlyPrice": -50.00,
+                    "currency": "PLN",
+                    "durationMonths": 1,
+                    "maxMembers": 100
                 }
                 """;
 
@@ -101,8 +119,8 @@ class MembershipPlanControllerTest {
 
     @Test
     void shouldReturn200AndListOfPlans() throws Exception {
-        planRepository.save(MembershipPlan.builder().name("Plan A").price(new BigDecimal("100")).gym(testGym).build());
-        planRepository.save(MembershipPlan.builder().name("Plan B").price(new BigDecimal("200")).gym(testGym).build());
+        planRepository.save(MembershipPlan.builder().name("Plan A").type(PlanType.BASIC).monthlyPrice(new BigDecimal("100")).currency("PLN").durationMonths(1).maxMembers(10).gym(testGym).build());
+        planRepository.save(MembershipPlan.builder().name("Plan B").type(PlanType.PREMIUM).monthlyPrice(new BigDecimal("200")).currency("PLN").durationMonths(1).maxMembers(10).gym(testGym).build());
 
         mockMvc.perform(get("/api/gyms/" + testGym.getId() + "/membership-plans"))
                 .andExpect(status().isOk())

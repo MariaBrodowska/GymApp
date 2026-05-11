@@ -3,6 +3,7 @@ package com.sii.gymapp.service;
 import com.sii.gymapp.dto.MembershipPlanRequest;
 import com.sii.gymapp.model.Gym;
 import com.sii.gymapp.model.MembershipPlan;
+import com.sii.gymapp.model.PlanType;
 import com.sii.gymapp.repository.GymRepository;
 import com.sii.gymapp.repository.MembershipPlanRepository;
 import org.junit.jupiter.api.Test;
@@ -34,11 +35,15 @@ class MembershipPlanServiceTest {
     void shouldCreatePlanWhenValid() {
         Long gymId = 1L;
         Gym gym = Gym.builder().id(gymId).name("Test Gym").build();
-        MembershipPlanRequest request = new MembershipPlanRequest("Karnet", new BigDecimal("100.00"));
+        MembershipPlanRequest request = new MembershipPlanRequest("Karnet", PlanType.BASIC, new BigDecimal("100.00"), "PLN", 1, 100);
         MembershipPlan savedPlan = MembershipPlan.builder()
                 .id(1L)
                 .name("Karnet")
-                .price(new BigDecimal("100.00"))
+                .type(PlanType.BASIC)
+                .monthlyPrice(new BigDecimal("100.00"))
+                .currency("PLN")
+                .durationMonths(1)
+                .maxMembers(100)
                 .gym(gym)
                 .build();
 
@@ -56,7 +61,7 @@ class MembershipPlanServiceTest {
     @Test
     void shouldThrowExceptionWhenGymNotFoundOnCreate() {
         Long gymId = 99L;
-        MembershipPlanRequest request = new MembershipPlanRequest("Karnet", new BigDecimal("100.00"));
+        MembershipPlanRequest request = new MembershipPlanRequest("Karnet", PlanType.BASIC, new BigDecimal("100.00"), "PLN", 1, 100);
 
         when(gymRepository.findById(gymId)).thenReturn(Optional.empty());
 
@@ -68,7 +73,7 @@ class MembershipPlanServiceTest {
     void shouldThrowExceptionWhenPlanExistsInGym() {
         Long gymId = 1L;
         Gym gym = Gym.builder().id(gymId).name("Test Gym").build();
-        MembershipPlanRequest request = new MembershipPlanRequest("Karnet", new BigDecimal("100.00"));
+        MembershipPlanRequest request = new MembershipPlanRequest("Karnet", PlanType.BASIC, new BigDecimal("100.00"), "PLN", 1, 100);
 
         when(gymRepository.findById(gymId)).thenReturn(Optional.of(gym));
         when(planRepository.existsByNameAndGymId("Karnet", gymId)).thenReturn(true);
