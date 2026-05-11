@@ -1,6 +1,7 @@
 package com.sii.gymapp.service;
 
 import com.sii.gymapp.dto.MemberRequest;
+import com.sii.gymapp.model.Gym;
 import com.sii.gymapp.model.Member;
 import com.sii.gymapp.model.MemberStatus;
 import com.sii.gymapp.model.MembershipPlan;
@@ -12,6 +13,7 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.List;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -84,5 +86,21 @@ class MemberServiceTest {
 
         assertThrows(IllegalStateException.class, () -> memberService.registerMember(planId, request));
         verify(memberRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldReturnAllMembers() {
+        Gym gym = Gym.builder().name("Paco Gym").build();
+        MembershipPlan plan = MembershipPlan.builder().name("Karnet").gym(gym).build();
+        Member member = Member.builder().id(1L).fullName("Jan Kowalski").email("jan@gmail.com").status(MemberStatus.ACTIVE).membershipPlan(plan).build();
+
+        when(memberRepository.findAll()).thenReturn(List.of(member));
+
+        var result = memberService.getAllMembers();
+
+        assertEquals(1, result.size());
+        assertEquals("Jan Kowalski", result.get(0).fullName());
+        assertEquals("Karnet", result.get(0).planName());
+        assertEquals("Paco Gym", result.get(0).gymName());
     }
 }
