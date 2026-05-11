@@ -36,4 +36,16 @@ public class MemberController {
     public List<MemberListResponse> getAllMembers() {
         return memberService.getAllMembers();
     }
+
+    @PatchMapping("/members/{memberId}/cancel")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void cancelMembership(@PathVariable Long memberId) {
+        try {
+            memberService.cancelMembership(memberId);
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, e.getMessage());
+        } catch (IllegalStateException e) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, e.getMessage());
+        }
+    }
 }
