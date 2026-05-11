@@ -34,7 +34,7 @@ class GymControllerTest {
 
     @BeforeEach
     void setUp() {
-        gymRepository.deleteAll();
+        memberRepository.deleteAll();
         planRepository.deleteAll();
         gymRepository.deleteAll();
     }
