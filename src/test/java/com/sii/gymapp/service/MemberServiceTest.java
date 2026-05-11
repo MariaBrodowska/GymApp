@@ -103,4 +103,32 @@ class MemberServiceTest {
         assertEquals("Karnet", result.get(0).planName());
         assertEquals("Paco Gym", result.get(0).gymName());
     }
+
+    @Test
+    void shouldCancelMembershipWhenActive() {
+        Member member = Member.builder().id(1L).status(MemberStatus.ACTIVE).build();
+        when(memberRepository.findById(1L)).thenReturn(Optional.of(member));
+
+        memberService.cancelMembership(1L);
+
+        assertEquals(MemberStatus.CANCELLED, member.getStatus());
+        verify(memberRepository).save(member);
+    }
+
+    @Test
+    void shouldThrowExceptionWhenMemberNotFoundOnCancel() {
+        when(memberRepository.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(IllegalArgumentException.class, () -> memberService.cancelMembership(99L));
+        verify(memberRepository, never()).save(any());
+    }
+
+    @Test
+    void shouldThrowExceptionWhenAlreadyCancelled() {
+        Member member = Member.builder().id(1L).status(MemberStatus.CANCELLED).build();
+        when(memberRepository.findById(1L)).thenReturn(Optional.of(member));
+
+        assertThrows(IllegalStateException.class, () -> memberService.cancelMembership(1L));
+        verify(memberRepository, never()).save(any());
+    }
 }
