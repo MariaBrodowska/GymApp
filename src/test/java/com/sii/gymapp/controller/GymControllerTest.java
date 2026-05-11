@@ -1,7 +1,10 @@
 package com.sii.gymapp.controller;
 
-import com.sii.gymapp.model.Gym;
+import com.sii.gymapp.model.*;
 import com.sii.gymapp.repository.GymRepository;
+import com.sii.gymapp.repository.MemberRepository;
+import com.sii.gymapp.repository.MembershipPlanRepository;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -9,6 +12,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+
+import java.math.BigDecimal;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -22,9 +27,15 @@ class GymControllerTest {
     private MockMvc mockMvc;
     @Autowired
     private GymRepository gymRepository;
+    @Autowired
+    private MembershipPlanRepository planRepository;
+    @Autowired
+    private MemberRepository memberRepository;
 
     @BeforeEach
     void setUp() {
+        gymRepository.deleteAll();
+        planRepository.deleteAll();
         gymRepository.deleteAll();
     }
 
@@ -92,5 +103,24 @@ class GymControllerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(json))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void shouldReturnRevenueReport() throws Exception {
+        Gym gym = gymRepository.save(Gym.builder().name("Paco Gym").address("Street").phoneNumber("123456789").build());
+        MembershipPlan plan = planRepository.save(MembershipPlan.builder().name("Pro")
+                .type(PlanType.PREMIUM).monthlyPrice(new BigDecimal("100.00")).currency("PLN")
+                .durationMonths(1).maxMembers(10).gym(gym).build());
+
+        memberRepository.save(Member.builder().fullName("A").email("a@gmail.com").status(MemberStatus.ACTIVE).membershipPlan(plan).build());
+        memberRepository.save(Member.builder().fullName("B").email("b@gmail.com").status(MemberStatus.ACTIVE).membershipPlan(plan).build());
+
+        memberRepository.save(Member.builder().fullName("C").email("c@gmail.com").status(MemberStatus.CANCELLED).membershipPlan(plan).build());
+
+        mockMvc.perform(get("/api/gyms/revenue-report"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$[0].gymName").value("Paco Gym"))
+                .andExpect(jsonPath("$[0].currency").value("PLN"))
+                .andExpect(jsonPath("$[0].totalMonthlyRevenue").value(200.00));
     }
 }
