@@ -42,4 +42,16 @@ public class MemberService {
                 .map(MemberListResponse::fromEntity)
                 .toList();
     }
+
+    public void cancelMembership(Long memberId) {
+        Member member = memberRepository.findById(memberId)
+                .orElseThrow(() -> new IllegalArgumentException("Member not found"));
+
+        if (member.getStatus() == MemberStatus.CANCELLED) {
+            throw new IllegalStateException("Membership is already cancelled");
+        }
+
+        member.setStatus(MemberStatus.CANCELLED);
+        memberRepository.save(member);
+    }
 }
