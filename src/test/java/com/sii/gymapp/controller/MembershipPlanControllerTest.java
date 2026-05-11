@@ -4,6 +4,7 @@ import com.sii.gymapp.model.Gym;
 import com.sii.gymapp.model.MembershipPlan;
 import com.sii.gymapp.model.PlanType;
 import com.sii.gymapp.repository.GymRepository;
+import com.sii.gymapp.repository.MemberRepository;
 import com.sii.gymapp.repository.MembershipPlanRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,10 +33,14 @@ class MembershipPlanControllerTest {
     @Autowired
     private MembershipPlanRepository planRepository;
 
+    @Autowired
+    private MemberRepository memberRepository;
+
     private Gym testGym;
 
     @BeforeEach
     void setUp() {
+        memberRepository.deleteAll();
         planRepository.deleteAll();
         gymRepository.deleteAll();
 
